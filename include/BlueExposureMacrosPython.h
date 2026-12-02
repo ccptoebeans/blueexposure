@@ -235,8 +235,19 @@ BLUEIMPORT PyObject* BlueCreateInstanceFromPython( const Be::Clsid& clsid, PyObj
 #define BLUE_EXPORTED_INIT __attribute__((visibility("default")))
 #endif
 
+// Adds a __version__ string attribute to a module. Does nothing if version is null.
+inline int BlueAddModuleVersion( PyObject* module, const char* version )
+{
+	return version ? PyModule_AddStringConstant( module, "__version__", version ) : 0;
+}
+
 // Use this macro to implement a standard module init function
-#define BLUE_STANDARD_MODULE_INIT( moduleName ) \
+#define BLUE_STANDARD_MODULE_INIT( moduleName ) BLUE_STANDARD_MODULE_INIT_VERSIONED( moduleName, nullptr )
+
+// Use this macro to implement a standard module init function that also exposes the given version
+// string as the module's __version__ attribute, e.g.
+//   BLUE_STANDARD_MODULE_INIT_VERSIONED( _mymodule, CARBON_MYMODULE_VERSION )
+#define BLUE_STANDARD_MODULE_INIT_VERSIONED( moduleName, version ) \
 	const char* g_moduleName = #moduleName; \
 	PyMODINIT_FUNC BLUE_EXPORTED_INIT CCP_CONCATENATE( PyInit_, CCP_CONCATENATE( moduleName, CCP_BUILD_FLAVOR ) )() \
 	{ \
@@ -266,6 +277,11 @@ BLUEIMPORT PyObject* BlueCreateInstanceFromPython( const Be::Clsid& clsid, PyObj
 		BlueRegisterObjectsToModule( module, BlueRegistration::GetObjectRegs() ); \
 		BlueRegisterExceptionsToModule( module, BlueRegistration::GetExceptionRegs() ); \
 		PyModule_AddObject( module, "BlueWrapper", (PyObject*)BePyTypePtr ); \
+		if ( BlueAddModuleVersion( module, version ) < 0 ) \
+		{ \
+			Py_DECREF( module ); \
+			return nullptr; \
+		} \
 		return module; \
 	}
 

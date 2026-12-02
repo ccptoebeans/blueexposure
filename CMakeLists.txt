@@ -8,6 +8,7 @@ include(cmake/CcpTargetConfigurations.cmake)
 include(cmake/CcpDocsGenerator.cmake)
 include(cmake/CcpPackageConfigHelpers.cmake)
 include(cmake/CcpBuildConfigurations.cmake)
+include(cmake/CcpVersionInfo.cmake)
 
 find_package(carbon-core CONFIG REQUIRED)
 find_package(Python3 COMPONENTS Development Interpreter REQUIRED)
@@ -97,6 +98,8 @@ set(PUBLIC_HEADER_FILES
     include/StringBeResult.h
 )
 
+ccp_add_version_header(BlueExposure NAME blueexposure)
+list(APPEND PUBLIC_HEADER_FILES ${CARBON_BLUEEXPOSURE_VERSION_HEADER})
 target_sources(BlueExposure PRIVATE ${PUBLIC_HEADER_FILES})
 
 target_compile_definitions(BlueExposure
